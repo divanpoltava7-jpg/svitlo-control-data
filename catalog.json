@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "operators": [
+    {
+      "region": "volyn",
+      "id": "volynoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "dnipro",
+      "id": "dtek-dnipro",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "dnipro",
+      "id": "cek",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "zhytomyr",
+      "id": "zhytomyroblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "zakarpattia",
+      "id": "zakarpattiaoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "zaporizhzhia",
+      "id": "zaporizhzhiaoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "ivano-frankivsk",
+      "id": "prykarpattiaoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "kyiv-oblast",
+      "id": "dtek-kyiv-region",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "kyiv-city",
+      "id": "dtek-kyiv",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "kirovohrad",
+      "id": "kirovohradoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "lviv",
+      "id": "lvivoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "mykolaiv",
+      "id": "mykolaivoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "odesa",
+      "id": "dtek-odesa",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "poltava",
+      "id": "poltavaoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "rivne",
+      "id": "rivneoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "sumy",
+      "id": "sumyoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "ternopil",
+      "id": "ternopiloblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "kharkiv",
+      "id": "kharkivoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "khmelnytskyi",
+      "id": "khmelnytskoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "cherkasy",
+      "id": "cherkasyoblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "chernivtsi",
+      "id": "chernivtsioblenergo",
+      "groups": [],
+      "status": "unverified"
+    },
+    {
+      "region": "chernihiv",
+      "id": "chernihivoblenergo",
+      "groups": [],
+      "status": "unverified"
+    }
+  ]
+}
