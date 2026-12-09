@@ -1,9 +1,14 @@
 name: Candidate schedule review
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
   push:
     paths:
       - '.github/workflows/live-review.yml'
+concurrency:
+  group: private-candidate-review
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
