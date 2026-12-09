@@ -6,8 +6,70 @@ SOURCE = "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/dat
 STATES = {"yes":("on","on"),"no":("off","off"),"first":("off","on"),
           "second":("on","off"),"mfirst":("unknown","on"),"msecond":("on","unknown")}
 
-def decode(payload, day, group):
-    if payload["regionId"] != "Poltava":
+REGISTRY = {
+  "cherkasyoblenergo": [
+    "Cherkasyoblenergo",
+    "Cherkasy"
+  ],
+  "chernihivoblenergo": [
+    "Chernihivoblenergo",
+    "Chernihivoblenergo"
+  ],
+  "kharkivoblenergo": [
+    "Kharkivoblenerho",
+    "Kharkiv"
+  ],
+  "khmelnytskoblenergo": [
+    "Khmelnytskoblenerho",
+    "Khmelnytskoblenerho"
+  ],
+  "lvivoblenergo": [
+    "Lvivoblenerho",
+    "Lviv"
+  ],
+  "poltavaoblenergo": [
+    "Poltavaoblenergo",
+    "Poltava"
+  ],
+  "prykarpattiaoblenergo": [
+    "Prykarpattiaoblenerho",
+    "Ivano-Frankivsk"
+  ],
+  "rivneoblenergo": [
+    "Rivneoblenergo",
+    "Rivne"
+  ],
+  "ternopiloblenergo": [
+    "Ternopiloblenerho",
+    "Ternopil"
+  ],
+  "zakarpattiaoblenergo": [
+    "Zakarpattiaoblenerho",
+    "Uzhhorod"
+  ],
+  "zaporizhzhiaoblenergo": [
+    "Zaporizhzhiaoblenergo",
+    "Zaporizhzhia"
+  ],
+  "zhytomyroblenergo": [
+    "Zhytomyroblenergo",
+    "Zhytomyr"
+  ]
+}
+ 
+def make_adapter(operator, payload):
+    filename, region = REGISTRY[operator]
+    if payload["regionId"] != region:
+        raise ValueError("Unexpected region")
+    def discover():
+        return sorted({key[3:] for rows in payload["fact"]["data"].values()
+                       for key in rows if key.startswith("GPV") and key[3:]})
+    return {"discover": discover,
+            "decode": lambda day, group: decode(payload, day, group, operator)}
+
+def decode(payload, day, group, operator="poltavaoblenergo"):
+    filename, region = REGISTRY[operator]
+    if payload["regionId"] != region:
         raise ValueError("Unexpected region")
     matches = [rows for key, rows in payload["fact"]["data"].items()
                if datetime.fromtimestamp(int(key), KYIV).date().isoformat() == day]
@@ -27,7 +89,7 @@ def decode(payload, day, group):
             rows.append(row)
             if state == "unknown":
                 warnings.append(dict(row,state="maybe"))
-    return {"operator":"poltavaoblenergo","group":group,"source":SOURCE,
+    return {"operator":operator,"group":group,"source":SOURCE.rsplit("/",1)[0]+"/"+filename+".json",
             "source_updated_at":payload["lastUpdated"],
             "schedule_freshness_verified":False,"schedule":normalize_day(day,rows),
             "warnings":warnings}
