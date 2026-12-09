@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
-from . import oe_adapter, dtek_adapter, cek_adapter
+from . import oe_adapter, dtek_adapter, cek_adapter, mykolaiv_adapter
 from .normalize import KYIV
 from .mass_audit import audit_all
 from .review_csv import review_csv
@@ -32,6 +32,14 @@ def collect(catalog, dates, fetch=fetch_json):
             adapters[op] = make(fetch(url))
         except Exception as exc:
             failures[op] = type(exc).__name__
+    try:
+        base = "https://off.energy.mk.ua/api/"
+        adapters["mykolaivoblenergo"] = mykolaiv_adapter.make_adapter(
+            fetch(base+"outage-queue/by-type/3"),
+            fetch(base+"schedule/time-series"),
+            fetch(base+"v2/schedule/active"))
+    except Exception as exc:
+        failures["mykolaivoblenergo"] = type(exc).__name__
     report = audit_all(catalog, adapters, dates)
     report["fetch_failures"] = failures
     return report
