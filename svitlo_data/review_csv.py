@@ -5,7 +5,7 @@ from .uem_sources import include_pending_candidates, SOURCES, REFERENCE
 from .oe_adapter import REGISTRY as OE_REGISTRY
 from .dtek_adapter import REGISTRY as DTEK_REGISTRY
 
-FIELDS = ["region", "operator", "group", "date", "status", "off", "maybe", "on",
+FIELDS = ["region", "operator", "group", "date", "status", "off", "maybe", "on", "unknown",
           "source_updated_at", "source_schedule_updated_local", "source_fetch_updated_at",
           "source", "provider", "github_repository", "adapter", "source_format", "official_url", "manual_review"]
 
@@ -36,9 +36,15 @@ def review_csv(report, official_urls=None):
                     row.update(provider="outage-data-ua", github_repository="https://github.com/uapowerguardkit/outage-data-ua", adapter="dtek_adapter", source_format="json")
                 elif operator in SOURCES:
                     row.update(provider="Ukraine Energy Monitor (reference)", github_repository="https://github.com/fastiuk/ukraine-energy-monitor", adapter="cek_adapter" if operator == "cek" else "pending", source_format=SOURCES[operator][1])
-                for state, col in (("off","off"),("unknown","maybe"),("on","on")):
+                for state, col in (("off","off"),("on","on"),("unknown","unknown")):
                     row[col] = "; ".join(
                         i["start"][11:16]+"–"+("24:00" if i["end"][:10] != day else i["end"][11:16])
                         for i in data.get("schedule", {}).get("intervals", []) if i["state"] == state)
+                # UNKNOWN coverage is not an explicitly published MAYBE outage.
+                row["maybe"] = "; ".join(
+                    i["start"][11:16] + "–" +
+                    ("24:00" if i["end"][:10] != day else i["end"][11:16])
+                    for i in data.get("warnings", []) if i.get("state") == "maybe"
+                )
                 writer.writerow({k: safe(v) for k,v in row.items()})
     return out.getvalue()
