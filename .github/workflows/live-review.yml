@@ -36,8 +36,33 @@ jobs:
           print("Candidate operators:", ', '.join(sorted(operators)))
           assert rows, "No CSV rows generated"
           PY
+      - name: Generate per-operator coverage report
+        run: |
+          python - <<'PY'
+          import csv
+          from collections import defaultdict
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          with open('review.csv', encoding='utf-8-sig', newline='') as f:
+              rows = list(csv.DictReader(f))
+          coverage = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+          for r in rows:
+              cell = coverage[r['operator']][r['date']]
+              cell[1] += 1
+              if r['status'] == 'candidate_unverified' and (r['on'] or r['off'] or r['maybe']):
+                  cell[0] += 1
+          with open('coverage.csv', 'w', newline='', encoding='utf-8-sig') as f:
+              writer = csv.writer(f)
+              writer.writerow(['operator', 'date', 'filled_groups', 'total_rows', 'missing_groups', 'verification'])
+              for op, dates in sorted(coverage.items()):
+                  for day, (filled, total) in sorted(dates.items()):
+                      writer.writerow([op, day, filled, total, total - filled, 'unverified'])
+          print('Operator/date coverage:', {op: dict(dates) for op, dates in coverage.items()})
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-review-unverified
-          path: review.csv
+          path: |
+            review.csv
+            coverage.csv
           retention-days: 7
