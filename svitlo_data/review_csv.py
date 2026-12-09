@@ -1,6 +1,7 @@
 """Export private diagnostic review rows; never publish as verified schedules."""
 import csv
 import io
+from .uem_sources import include_pending_candidates
 
 FIELDS = ["region", "operator", "group", "date", "status", "off", "maybe", "on",
           "source_updated_at", "source_schedule_updated_local", "source_fetch_updated_at",
@@ -8,6 +9,7 @@ FIELDS = ["region", "operator", "group", "date", "status", "off", "maybe", "on",
 
 def review_csv(report, official_urls=None):
     official_urls = official_urls or {}
+    report = include_pending_candidates(report)
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=FIELDS)
     writer.writeheader()
@@ -15,7 +17,7 @@ def review_csv(report, official_urls=None):
         value = str(value or "")
         return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
     for op in report["operators"]:
-        for group in op["groups"] or [{"group": "", "days": {}}]:
+        for group in op["groups"] or op.get("expected_groups") or [{"group": "", "days": {}}]:
             for day in report["dates"]:
                 data = group["days"].get(day, {})
                 row = {"region": op["region"], "operator": op["operator"],
