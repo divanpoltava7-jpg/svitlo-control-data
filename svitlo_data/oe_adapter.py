@@ -69,6 +69,9 @@ def make_adapter(operator, payload):
 
 def decode(payload, day, group, operator="poltavaoblenergo"):
     filename, region = REGISTRY[operator]
+    return decode_slots(payload, day, group, operator, region, SOURCE.rsplit("/",1)[0]+"/"+filename+".json")
+
+def decode_slots(payload, day, group, operator, region, source):
     if payload["regionId"] != region:
         raise ValueError("Unexpected region")
     matches = [rows for key, rows in payload["fact"]["data"].items()
@@ -89,7 +92,7 @@ def decode(payload, day, group, operator="poltavaoblenergo"):
             rows.append(row)
             if state == "unknown":
                 warnings.append(dict(row,state="maybe"))
-    return {"operator":operator,"group":group,"source":SOURCE.rsplit("/",1)[0]+"/"+filename+".json",
+    return {"operator":operator,"group":group,"source":source,
             "source_updated_at":payload["lastUpdated"],
             "schedule_freshness_verified":False,"schedule":normalize_day(day,rows),
             "warnings":warnings}
