@@ -1,6 +1,9 @@
 name: Candidate schedule review
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/live-review.yml'
 permissions:
   contents: read
 jobs:
@@ -12,9 +15,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: python -m svitlo_data.live_review --output review.csv
+      - name: Collect candidate schedules for private review
+        run: python -m svitlo_data.live_review --output review.csv
+      - name: Validate CSV and report populated operator count
+        run: |
+          python - <<'PY'
+          import csv
+          with open('review.csv', encoding='utf-8-sig', newline='') as f:
+              rows = list(csv.DictReader(f))
+          candidates = {(r['operator'], r['date'], r['group']) for r in rows
+                        if r['status'] == 'candidate_unverified'
+                        and (r['on'] or r['off'] or r['maybe'])}
+          operators = {o for o, _, _ in candidates}
+          print(f"Rows: {len(rows)}; candidate populated operator/queue/date: {len(candidates)}; operators: {len(operators)}")
+          print("Candidate operators:", ', '.join(sorted(operators)))
+          assert rows, "No CSV rows generated"
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-review-unverified
           path: review.csv
-          retention-days: 1
+          retention-days: 7
