@@ -26,3 +26,7 @@ DTEK and CEK both use regionId dnipro: operator identity must come from configur
 
 ## Next
 Build region/operator catalog and synthetic normalization tests while checking official terms, slot semantics, provenance and independence. Production coverage remains zero.
+
+## Additional candidate adapters (Ukraine Energy Monitor)
+
+Reference: https://github.com/fastiuk/ukraine-energy-monitor/blob/main/docs/SOURCES.md . Documentation inspected 2026-12-09; live responses not yet verified by this project. Preserve existing 16 adapters. Prioritize CEK (YASNO region 3, dso 303) and Mykolaiv (off.energy.mk.ua queue/time-series/active JSON), then Kirovohrad (official public Telegram text), Chernivtsi (official HTML, groups 1–12; documented datacenter restrictions), Volyn (dated PNG grid), Sumy (official news PNG, strict recognition). Do not bypass access controls. MIT code license does not establish data redistribution rights. Include all six in private review CSV with source provenance and missing/unverified status until live validation. Future unified API/HTML integration only after manual approval; no production changes.
